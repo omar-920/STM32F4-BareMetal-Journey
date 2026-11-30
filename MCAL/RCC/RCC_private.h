@@ -7,7 +7,7 @@
 
 #ifndef RCC_PRIVATE_H_  
 #define RCC_PRIVATE_H_
-#include "STD_TYPES.h"
+#include "STD_TYPE.h"
 
 typedef struct
 {

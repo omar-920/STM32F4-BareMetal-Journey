@@ -25,6 +25,8 @@ typedef double f64;
 
 typedef u8 Std_ReturnType;
 
+#define NULL ((void *)0)
+
 #define E_NOT_OK    (Std_ReturnType) 0
 #define E_OK        (Std_ReturnType) 1
 

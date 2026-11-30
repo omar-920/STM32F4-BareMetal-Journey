@@ -8,7 +8,7 @@
 #ifndef RCC_INTERFACE_H_
 #define RCC_INTERFACE_H_
 
-#include "STD_TYPES.h"
+#include "STD_TYPE.h"
 
 /**
  * @brief Available clock domains for peripheral clock configuration.

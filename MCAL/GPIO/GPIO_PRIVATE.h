@@ -18,8 +18,8 @@ typedef struct GPIO_RegDef_t
     volatile u32 ODR;         /* Offset: 0x14 */
     volatile u32 BSRR;        /* Offset: 0x18 */
     volatile u32 LCKR;        /* Offset: 0x1C */
-    volatile u32 AFRL[2];      /* Offset: 0x20 - 0x24 */
-    volatile u32 AFRH[2];      /* Offset: 0x24 - 0x28 */
+    volatile u32 AFRL;        /* Offset: 0x20 */
+    volatile u32 AFRH;        /* Offset: 0x24 */
 } GPIO_RegDef_t;
 
 #define GPIOA_BASE_ADDRESS 0x40020000U /**< Base address of GPIOA peripheral. */
