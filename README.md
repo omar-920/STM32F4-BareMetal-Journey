@@ -73,3 +73,27 @@ More drivers and application examples will be added as the journey progresses.
 | GPIO | `MCAL_GPIO_SetPinValue()` / `MCAL_GPIO_GetPinValue()` | Writes or reads a pin value. |
 | GPIO | `MCAL_GPIO_TogglePin()` | Toggles a pin's output state. |
 | SCB | `SCB_Init()` / `SCB_SetPriorityGrouping()` / `SCB_GetPriorityGrouping()` | Configures or reads the NVIC priority grouping in `SCB->AIRCR`. |
+
+| SCB | `EnableGlobalInterrupts()` / `DisableGlobalInterrupts()` | Enables or disables global maskable interrupts via `PRIMASK`. |
+| SCB | `SCB_EnableMemFault()` / `SCB_EnableBusFault()` / `SCB_EnableUsageFault()` | Enables configurable system fault exceptions (with matching `SCB_Clear*Fault()` APIs). |
+| NVIC | `MCAL_NVIC_EnableIRQ()` / `MCAL_NVIC_DisableIRQ()` | Enables or disables an external IRQ channel in the NVIC. |
+| NVIC | `MCAL_NVIC_SetPendingIRQ()` / `MCAL_NVIC_ClearPendingIRQ()` | Sets or clears an IRQ pending flag. |
+| NVIC | `MCAL_NVIC_GetPendingIRQ()` / `MCAL_NVIC_GetActiveIRQ()` | Reads the pending or active execution state of an IRQ. |
+| NVIC | `MCAL_NVIC_TriggerSoftwareIRQ()` | Triggers an external interrupt via software. |
+| NVIC | `MCAL_NVIC_SetPriority()` / `MCAL_NVIC_GetPriority()` | Configures or reads the raw priority value for an IRQ. |
+| NVIC | `MCAL_NVIC_SetPriorityGroup()` / `MCAL_NVIC_GetPriorityGroup()` | Configures or reads split group and subpriority levels for an IRQ. |
+| EXTI | `MCAL_EXTI_Init()` | Maps a GPIO port to an EXTI line via `SYSCFG`, configures the trigger edge, clears pending state, and enables the line. |
+| EXTI | `MCAL_EXTI_EnableLine()` / `MCAL_EXTI_DisableLine()` | Masks or unmasks an EXTI line. |
+| EXTI | `MCAL_EXTI_SetTrigger()` | Selects rising, falling, or on-change edge detection. |
+| EXTI | `MCAL_EXTI_ClearPendingFlag()` / `MCAL_EXTI_GetPendingFlag()` | Clears (via direct W1C mask) or reads an EXTI line pending flag. |
+| EXTI | `MCAL_EXTI_SetCallback()` | Registers an application callback function to run inside the EXTI ISR. |
+
+The GPIO driver exposes ports A, B, and C (`GPIO_PORT_A` through `GPIO_PORT_C`) and pins 0–15, while the EXTI driver covers lines 0–15 (`EXTI_LINE0` through `EXTI_LINE15`) across ports A–D and H.
+
+## Getting Started
+
+Clone the repository to explore the source:
+
+```bash
+git clone [https://github.com/omar-920/STM32F4-BareMetal-Journey.git](https://github.com/omar-920/STM32F4-BareMetal-Journey.git)
+cd STM32F4-BareMetal-Journey
