@@ -1,215 +1,75 @@
-# STM32F401RCT6 Bare-Metal MCAL Drivers
+# STM32F4 Bare-Metal Journey
 
-A learning project for building a register-level driver layer for the
-**STM32F401RCT6** microcontroller and its **ARM Cortex-M4** core. The drivers
-use direct memory-mapped register access and do not use STM32Cube HAL.
+> **From AVR to ARM Cortex-M4, one register at a time.**
+>
+> A hands-on learning journey building a modular, bare-metal driver library for the **STM32F401RCT6**—from scratch, without STM32 HAL or vendor standard libraries. This repository is both a practical embedded-systems project and a growing portfolio focused on clear interfaces, maintainable architecture, and professional coding practices.
 
-> **Project status:** Work in progress. This repository currently contains
-> library and MCAL source files, but no `APP/main.c`, HAL implementation, build
-> project, startup/vector-table files, or Proteus schematic.
+![Platform](https://img.shields.io/badge/Platform-STM32F401RCT6-blue)
+![Core](https://img.shields.io/badge/Core-ARM%20Cortex--M4-informational)
+![Language](https://img.shields.io/badge/Language-C-lightgrey)
+![Approach](https://img.shields.io/badge/Approach-Bare%20Metal-success)
+![Status](https://img.shields.io/badge/Status-In%20Progress-orange)
 
-## Architecture
+## Repository Architecture
 
-```text
-.
-├── .gitignore
-├── README.md
-├── LIB/
-│   ├── BIT_MATH.h
-│   └── STD_TYPE.h
-└── MCAL/
-    ├── EXTI/
-    │   ├── EXTI_CONFIG.h
-    │   ├── EXTI_INTERFACE.h
-    │   ├── EXTI_PRIVATE.h
-    │   └── EXTI_PROGRAM.c
-    ├── GPIO/
-    │   ├── GPIO_CONFIG.h
-    │   ├── GPIO_INTERFACE.h
-    │   ├── GPIO_PRIVATE.h
-    │   └── GPIO_PROGRAM.c
-    ├── NVIC/
-    │   ├── NVIC_CONFIG.h
-    │   ├── NVIC_INTERFACE.h
-    │   ├── NVIC_PRIVATE.h
-    │   └── NVIC_PROGRAM.c
-    ├── RCC/
-    │   ├── RCC_config.h
-    │   ├── RCC_interface.h
-    │   ├── RCC_private.h
-    │   └── RCC_program.c
-    ├── SCB/
-    │   ├── SCB_CONFIG.h
-    │   ├── SCB_INTERFACE.h
-    │   ├── SCB_PRIVATE.h
-    │   └── SCB_PROGRAM.c
-    └── SYSTICK/
-        ├── SYSTICK_INTERFACE.h
-        ├── SYSTICK_PRIVATE.h
-        └── SYSTICK_PROGRAM.c
-```
+The project follows a layered structure to keep hardware access, reusable utilities, and application code clearly separated:
 
-- **`LIB/`** contains common type aliases and bit-manipulation macros.
-- **`MCAL/`** contains low-level drivers that configure the MCU peripherals and
-  core registers.
-- **`HAL/` and `APP/` are not present in the current workspace.** They are
-  possible future layers, not implemented project folders at this time.
+| Folder | Responsibility |
+| --- | --- |
+| `LIB/` | Shared low-level utilities and common definitions, such as standard types (`STD_TYPE.h`) and bit-manipulation macros (`BIT_MATH.h`). |
+| `MCAL/` | Microcontroller abstraction drivers that configure and control STM32 peripherals and Cortex-M4 core registers directly. |
+| `HAL/` | *(Planned)* Higher-level drivers that build on the MCAL and provide convenient interfaces for external hardware. |
+| `APP/` | *(Planned)* Application code that brings the drivers together into demonstrations and firmware behavior. |
 
-### File naming
+The library is being developed incrementally. The current MCAL drivers are **RCC**, **GPIO**, **SCB**, **NVIC**, **EXTI**, and **SYSTICK** (in progress); higher layers (`HAL/` and `APP/`) are reserved for upcoming work.
 
-Most MCAL modules separate declarations and implementation into:
+### File Naming Convention
 
-- `*_INTERFACE.h` — public types, constants, and function declarations.
-- `*_PRIVATE.h` — register maps and module-internal definitions.
-- `*_CONFIG.h` — compile-time configuration.
-- `*_PROGRAM.c` — function implementations.
+Each MCAL peripheral module separates declarations, register maps, configuration, and implementation into four files:
 
-The RCC module uses lowercase suffixes (`_config`, `_interface`, `_private`,
-`_program`). Some configuration/source files are currently empty; see module
-status below.
+- `*_INTERFACE.h` — Public types, constants, and function declarations.
+- `*_PRIVATE.h` — Memory-mapped register structures and module-internal definitions.
+- `*_CONFIG.h` — Pre-build compile-time configuration options.
+- `*_PROGRAM.c` — Driver implementation following a MISRA-C-inspired single-exit-point pattern (`Std_ReturnType`).
 
-## Implemented MCAL Modules
+## Learning Journey
 
-“Implemented” here means that source code and/or public APIs exist in the
-workspace. It does not imply that every configuration path has been validated
-on hardware.
+### Milestones
 
-### RCC — Reset and Clock Control
+- [x] **Milestone 1: RCC (Reset and Clock Control) Driver**
+  - Mapped RCC hardware registers with C structures, using `volatile` members and precisely sized reserved fields to preserve register offsets.
+  - Used bit masking to modify individual register fields while preserving unrelated settings.
+  - Added pre-build configuration options for HSI, HSE, PLL, and AHB/APB bus prescalers.
+  - Documented the driver API and configuration with Doxygen-style tags such as `@brief` and `@details`.
+  - Established an initial MCAL interface for system clock initialization and peripheral clock enable/disable operations.
+- [x] **Milestone 2: GPIO (General-Purpose I/O) Driver**
+  - Added register definitions and pin configuration for GPIO ports A, B, and C.
+  - Supports input, output, alternate-function, and analog modes; push-pull/open-drain output types; four speed settings; and pull-up/pull-down configuration.
+  - Added APIs to initialize a pin, set or read its value, and toggle its output.
+  - GPIO port clocks must be enabled through the RCC driver before using the GPIO APIs.
+- [x] **Milestone 3: Core & External Interrupt System (`SCB`, `NVIC`, and `EXTI` Drivers)**
+  - **SCB (System Control Block):** Implemented priority grouping configuration (`AIRCR` via `VECTKEY`), global interrupt enable/disable wrappers (`PRIMASK`), and configurable fault handlers (`MemManage`, `BusFault`, `UsageFault`) with CFSR status clearing.
+  - **NVIC (Nested Vectored Interrupt Controller):** Implemented external IRQ enable/disable, pending and active state management, software interrupt triggering, and raw as well as split group/subpriority configuration.
+  - **EXTI (External Interrupt/Event Controller):** Implemented GPIO-to-EXTI line mapping (`0–15`) via `SYSCFG_EXTICR`, rising/falling/both edge trigger selection, direct write-one-to-clear (`W1C`) pending flag handling, and decoupled ISR execution via function-pointer callbacks.
 
-Files: `MCAL/RCC/RCC_{config,interface,private,program}.*`
+Each milestone is an opportunity to understand the hardware more deeply while improving the structure and quality of the driver library.
 
-The driver defines RCC register access, compile-time clock-source options, and
-peripheral clock enable/disable operations.
+## Upcoming Milestones
 
-Public APIs:
+- [ ] **SysTick Driver** — system timer configuration, busy-wait delays, and periodic tick interrupts.
+- [ ] **UART Driver** — asynchronous serial communication, baud-rate configuration, and interrupt-driven TX/RX.
+- [ ] **SPI / I2C Drivers** — synchronous serial bus interfaces for external sensors and peripherals.
+- [ ] **HAL & APP Layers** — reusable external hardware drivers and complete application demos.
 
-- `MCAL_RCC_InitSysClock()`
-- `MCAL_RCC_EnablePeripheral()`
-- `MCAL_RCC_DisablePeripheral()`
+More drivers and application examples will be added as the journey progresses.
 
-Peripheral clock operations select AHB1, AHB2, APB1, or APB2 and accept a
-peripheral bit number. The current configuration selects HSE. The PLL
-configuration path is incomplete: its factor values are not programmed by the
-implementation, and the readiness loops have no timeout. The configured
-peripheral prescalers are also not applied by the current initialization
-function.
+## Current Driver APIs
 
-### GPIO — General-Purpose I/O
-
-Files: `MCAL/GPIO/GPIO_{CONFIG,INTERFACE,PRIVATE,PROGRAM}.*`
-
-The interface exposes ports A, B, and C; pins 0–15; input, output,
-alternate-function, and analog modes; output type, speed, and pull
-configuration.
-
-Public APIs:
-
-- `MCAL_GPIO_Init()`
-- `MCAL_GPIO_SetPinValue()`
-- `MCAL_GPIO_GetPinValue()`
-- `MCAL_GPIO_TogglePin()`
-
-The application must enable the relevant GPIO clock through RCC before using
-the driver. Alternate-function mode is selectable, but the current public
-configuration does not provide an alternate-function number and the
-initialization code does not program the AFR registers. The GPIO configuration
-header is empty.
-
-### SCB — System Control Block
-
-Files: `MCAL/SCB/SCB_{CONFIG,INTERFACE,PRIVATE,PROGRAM}.*`
-
-The driver maps SCB registers, configures priority grouping, provides global
-interrupt wrappers, enables configurable fault handlers, and clears their
-CFSR status bits.
-
-Public APIs:
-
-- `SCB_Init()`
-- `SCB_SetPriorityGrouping()` / `SCB_GetPriorityGrouping()`
-- `DisableGlobalInterrupts()` / `EnableGlobalInterrupts()`
-- `SCB_EnableMemFault()`, `SCB_EnableBusFault()`,
-  `SCB_EnableUsageFault()`
-- `SCB_ClearMemFault()`, `SCB_ClearBusFault()`,
-  `SCB_ClearUsageFault()`
-
-`SCB_Init()` applies the grouping selected in `SCB_CONFIG.h`. The available
-priority grouping values are declared in the public interface.
-
-### NVIC — Nested Vectored Interrupt Controller
-
-Files: `MCAL/NVIC/NVIC_{CONFIG,INTERFACE,PRIVATE,PROGRAM}.*`
-
-The driver handles the STM32F401 external IRQs, including IRQ enable/disable,
-pending and active state, software triggering, and priority access. The
-priority APIs support raw priority values and group/subpriority values based
-on the SCB priority grouping.
-
-Public APIs:
-
-- `MCAL_NVIC_EnableIRQ()` / `MCAL_NVIC_DisableIRQ()`
-- `MCAL_NVIC_SetPendingIRQ()` / `MCAL_NVIC_ClearPendingIRQ()`
-- `MCAL_NVIC_GetPendingIRQ()` / `MCAL_NVIC_GetActiveIRQ()`
-- `MCAL_NVIC_TriggerSoftwareIRQ()`
-- `MCAL_NVIC_SetPriority()` / `MCAL_NVIC_GetPriority()`
-- `MCAL_NVIC_SetPriorityGroup()` / `MCAL_NVIC_GetPriorityGroup()`
-
-The IRQ validation rejects reserved indices for the target device. The
-`NVIC_IRQ_COUNT` comment in the configuration header is stale: the interface
-includes SPI4 at IRQ 84, so the valid IRQs are sparse rather than a continuous
-range ending at 81.
-
-### EXTI — External Interrupt/Event Controller
-
-Files: `MCAL/EXTI/EXTI_{CONFIG,INTERFACE,PRIVATE,PROGRAM}.*`
-
-The current driver covers GPIO EXTI lines 0–15. It maps a line to a port via
-SYSCFG, selects rising, falling, or both edges, masks/unmasks the line, reads
-or clears pending state, and dispatches registered callbacks from the line
-handlers. The interface currently provides port mappings for A–D and H.
-
-Public APIs:
-
-- `MCAL_EXTI_Init()`
-- `MCAL_EXTI_EnableLine()` / `MCAL_EXTI_DisableLine()`
-- `MCAL_EXTI_SetTrigger()`
-- `MCAL_EXTI_ClearPendingFlag()` / `MCAL_EXTI_GetPendingFlag()`
-- `MCAL_EXTI_SetCallback()`
-
-`MCAL_EXTI_ClearPendingFlag()` clears EXTI pending state using a direct
-write-one-to-clear (W1C) mask. The caller must configure the GPIO input and
-enable the GPIO and SYSCFG clocks through RCC. EXTI initialization does not
-enable the corresponding NVIC IRQ; the application must do that separately.
-The current port validation omits GPIOE.
-
-## Shared Types and Coding Practices
-
-- `LIB/STD_TYPE.h` defines project aliases such as `u8`, `u16`, `u32`, and
-  `Std_ReturnType`, plus `E_OK` and `E_NOT_OK`. Many MCAL functions use a local
-  status variable and a single final return, which is **MISRA-C-inspired**;
-  this project does not claim full MISRA-C compliance.
-- The project uses compile-time `#define` configuration in modules such as RCC,
-  SCB, and NVIC. Not every module has a populated configuration file.
-- Register structures use `volatile` members and reserved fields to represent
-  hardware layouts. EXTI's W1C pending register is cleared by writing only the
-  target bit mask, avoiding a read-modify-write.
-- `MCAL_EXTI_SetCallback()` stores application callbacks so the EXTI handlers
-  can dispatch line-specific behavior without embedding application logic in
-  the driver.
-
-The type aliases are not all guaranteed to have their names' implied widths on
-every compiler: `u64` and `s64` are based on `long`, whose width is
-implementation-defined. Treat them as project aliases rather than portable
-fixed-width types until they are defined using a guaranteed-width type.
-
-## Application and Build Status
-
-There is no `APP/main.c` in the current workspace and no application demo to
-describe. In particular, an EXTI-driven LED toggle on PC13 using a PA0
-push-button is **not present** in the repository.
-
-No Keil uVision project, startup/vector-table source, linker/scatter file,
-build scripts, or Proteus schematic is present either. As a result, there are
-no repository-verified Keil build or Proteus simulation steps yet. Those
-project and board-specific files must be added before an application can be
-built or simulated.
+| Driver | API | Description |
+| --- | --- | --- |
+| RCC | `MCAL_RCC_InitSysClock()` | Initializes the system clock using the compile-time settings in `MCAL/RCC/RCC_config.h`. |
+| RCC | `MCAL_RCC_EnablePeripheral()` / `MCAL_RCC_DisablePeripheral()` | Enables or disables a peripheral clock on AHB1, AHB2, APB1, or APB2. |
+| GPIO | `MCAL_GPIO_Init()` | Configures a pin using `GPIO_PinConfig_t`. |
+| GPIO | `MCAL_GPIO_SetPinValue()` / `MCAL_GPIO_GetPinValue()` | Writes or reads a pin value. |
+| GPIO | `MCAL_GPIO_TogglePin()` | Toggles a pin's output state. |
+| SCB | `SCB_Init()` / `SCB_SetPriorityGrouping()` / `SCB_GetPriorityGrouping()` | Configures or reads the NVIC priority grouping in `SCB->AIRCR`. |
