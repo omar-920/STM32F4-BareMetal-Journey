@@ -8,7 +8,7 @@
 ![Core](https://img.shields.io/badge/Core-ARM%20Cortex--M4-informational)
 ![Language](https://img.shields.io/badge/Language-C-lightgrey)
 ![Approach](https://img.shields.io/badge/Approach-Bare%20Metal-success)
-![Status](https://img.shields.io/badge/Status-In%20Progress-orange)
+![Status](https://img.shields.io/badge/Status-%20DONE-orange)
 
 ## Repository Architecture
 
