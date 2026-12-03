@@ -21,7 +21,7 @@ The project follows a layered structure to keep hardware access, reusable utilit
 | `HAL/` | *(Planned)* Higher-level drivers that build on the MCAL and provide convenient interfaces for external hardware. |
 | `APP/` | *(Planned)* Application code that brings the drivers together into demonstrations and firmware behavior. |
 
-The library is being developed incrementally. The current MCAL drivers are **RCC**, **GPIO**, **SCB**, **NVIC**, **EXTI**, and **SYSTICK** (in progress); higher layers (`HAL/` and `APP/`) are reserved for upcoming work.
+The library is being developed incrementally. The current MCAL drivers are **RCC**, **GPIO**, **SCB**, **NVIC**, **EXTI**, and **STK (SysTick)**; higher layers (`HAL/` and `APP/`) are reserved for upcoming work.
 
 ### File Naming Convention
 
@@ -51,12 +51,16 @@ Each MCAL peripheral module separates declarations, register maps, configuration
   - **SCB (System Control Block):** Implemented priority grouping configuration (`AIRCR` via `VECTKEY`), global interrupt enable/disable wrappers (`PRIMASK`), and configurable fault handlers (`MemManage`, `BusFault`, `UsageFault`) with CFSR status clearing.
   - **NVIC (Nested Vectored Interrupt Controller):** Implemented external IRQ enable/disable, pending and active state management, software interrupt triggering, and raw as well as split group/subpriority configuration.
   - **EXTI (External Interrupt/Event Controller):** Implemented GPIO-to-EXTI line mapping (`0–15`) via `SYSCFG_EXTICR`, rising/falling/both edge trigger selection, direct write-one-to-clear (`W1C`) pending flag handling, and decoupled ISR execution via function-pointer callbacks.
+- [x] **Milestone 4: SysTick (`STK`) Driver**
+  - Added direct register access for the Cortex-M4 SysTick peripheral and configurable AHB or AHB/8 clock selection.
+  - Implemented blocking delays in ticks, milliseconds, and microseconds.
+  - Added single and periodic interrupt intervals with callback functions, plus an API to stop an interval.
+  - Added APIs to read the elapsed and remaining counter values.
 
 Each milestone is an opportunity to understand the hardware more deeply while improving the structure and quality of the driver library.
 
 ## Upcoming Milestones
 
-- [ ] **SysTick Driver** — system timer configuration, busy-wait delays, and periodic tick interrupts.
 - [ ] **UART Driver** — asynchronous serial communication, baud-rate configuration, and interrupt-driven TX/RX.
 - [ ] **SPI / I2C Drivers** — synchronous serial bus interfaces for external sensors and peripherals.
 - [ ] **HAL & APP Layers** — reusable external hardware drivers and complete application demos.
@@ -87,8 +91,13 @@ More drivers and application examples will be added as the journey progresses.
 | EXTI | `MCAL_EXTI_SetTrigger()` | Selects rising, falling, or on-change edge detection. |
 | EXTI | `MCAL_EXTI_ClearPendingFlag()` / `MCAL_EXTI_GetPendingFlag()` | Clears (via direct W1C mask) or reads an EXTI line pending flag. |
 | EXTI | `MCAL_EXTI_SetCallback()` | Registers an application callback function to run inside the EXTI ISR. |
+| STK | `MCAL_STK_Init()` | Selects the SysTick clock source configured in `MCAL/STK/STK_CONFIG.h` (AHB or AHB/8). |
+| STK | `MCAL_STK_SetBusyWait()` / `MCAL_STK_Delay_ms()` / `MCAL_STK_Delay_us()` | Provides blocking delays using SysTick ticks, milliseconds, or microseconds. |
+| STK | `MCAL_STK_SetIntervalSingle()` / `MCAL_STK_SetIntervalPeriodic()` | Starts a single or periodic SysTick interrupt interval and registers its callback. |
+| STK | `MCAL_STK_StopInterval()` | Stops the active SysTick interval and clears its callback. |
+| STK | `MCAL_STK_GetElapsedTime()` / `MCAL_STK_GetRemainingTime()` | Reads the elapsed or remaining SysTick counter value. |
 
-The GPIO driver exposes ports A, B, and C (`GPIO_PORT_A` through `GPIO_PORT_C`) and pins 0–15, while the EXTI driver covers lines 0–15 (`EXTI_LINE0` through `EXTI_LINE15`) across ports A–D and H.
+The GPIO driver exposes ports A, B, and C (`GPIO_PORT_A` through `GPIO_PORT_C`) and pins 0–15, while the EXTI driver covers lines 0–15 (`EXTI_LINE0` through `EXTI_LINE15`) across ports A–D and H. The STK clock source and AHB frequency are configured in `MCAL/STK/STK_CONFIG.h`.
 
 ## Getting Started
 
